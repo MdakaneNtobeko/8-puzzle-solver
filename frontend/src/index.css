@@ -2,7 +2,6 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  background-color: antiquewhite;
 }
 
 .App {
@@ -10,6 +9,99 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 100vh;
+  min-height: 100vh;
+  padding: 20px;
+
   font-family: Arial, sans-serif;
+  background-color: antiquewhite;
+}
+
+.container {
+  width: min(100%, 800px);
+  padding: 10px;
+  background-color: #334155;
+  border-radius: 16px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px;
+}
+
+.header h1 {
+  color: #fff;
+}
+.header h2 {
+  color: #0be74d;
+}
+
+.game-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 0 10px;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  padding: 10px;
+  margin-bottom: 10px;
+  color: white;
+  background-color: #475569;
+  border-radius: 8px;
+}
+
+.stat-card h2 {
+  font-size: 1rem;
+}
+
+.stat-card h1 {
+  font-size: 1.5rem;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 0 10px;
+}
+
+.controls button {
+  background-color: #e2e8f0;
+  font-size: 1.2rem;
+  padding: 4px;
+  border-radius: 4px;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.controls button:hover {
+  background-color: #e93d3d;
+  color: white;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .container {
+    width: 100%;
+  }
+
+  .game-details h1 {
+    font-size: 1.2rem;
+  }
+
+  .game-details h2 {
+    font-size: 0.9rem;
+  }
+
+  .controls button {
+    font-size: 1rem;
+  }
 }

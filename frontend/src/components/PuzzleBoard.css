@@ -4,6 +4,10 @@
   grid-template-rows: repeat(3, 1fr);
   gap: 10px;
 
-  width: 600px;
-  height: 600px;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+
+  padding: 10px;
+  background-color: #334155;
+  border-radius: 16px;
 }
