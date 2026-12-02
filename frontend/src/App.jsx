@@ -39,6 +39,45 @@ function App() {
     });
   }, []);
 
+  // Handle keyboard controls.
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      const target = event.target;
+
+      // Don't interfere with other interactive elements.
+      if (
+        target instanceof HTMLElement &&
+        target.closest(
+          "input, textarea, select, bitton, [contenteditable='true']",
+        )
+      ) {
+        return;
+      }
+
+      const emptyIndex = board.indexOf(0);
+
+      const keyMoves = {
+        ArrowUp: -3,
+        ArrowDown: 3,
+        ArrowLeft: -1,
+        ArrowRight: 1,
+      };
+
+      const offset = keyMoves[event.key];
+
+      if (offset === undefined) return;
+
+      event.preventDefault();
+      moveTile(emptyIndex + offset);
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [board, moveTile]);
+
   return (
     <div className="App">
       <div className="container">
