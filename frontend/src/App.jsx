@@ -7,9 +7,12 @@ function App() {
   const [moves, setMoves] = useState(0);
 
   // Move a tile into the empty cell
-  const moveTile = useCallback((targetIndex) => {
-    setBoard((currentBoard) => {
-      const emptyIndex = currentBoard.indexOf(0);
+  const moveTile = useCallback(
+    (targetIndex) => {
+      if (targetIndex < 0 || targetIndex >= board.length) {
+        return;
+      }
+      const emptyIndex = board.indexOf(0);
 
       const emptyRow = Math.floor(emptyIndex / 3);
       const emptyCol = emptyIndex % 3;
@@ -22,10 +25,10 @@ function App() {
         Math.abs(emptyRow - targetRow) + Math.abs(emptyCol - targetCol);
 
       if (distance !== 1) {
-        return currentBoard;
+        return board;
       }
 
-      const newBoard = [...currentBoard];
+      const newBoard = [...board];
 
       // Swap the clicked tile and empty cell.
       [newBoard[emptyIndex], newBoard[targetIndex]] = [
@@ -33,11 +36,11 @@ function App() {
         newBoard[emptyIndex],
       ];
 
+      setBoard(newBoard);
       setMoves((previousMoves) => previousMoves + 1);
-
-      return newBoard;
-    });
-  }, []);
+    },
+    [board],
+  );
 
   // Handle keyboard controls.
   useEffect(() => {
