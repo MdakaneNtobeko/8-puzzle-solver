@@ -1,10 +1,16 @@
 import { useState, useEffect, useCallback } from "react";
 import PuzzleBoard from "./components/PuzzleBoard.jsx";
 import "./index.css";
+import { isSolved } from "./utils/puzzleUtils.js";
+import { formatTime } from "./utils/timeFormatter.js";
 
 function App() {
   const [board, setBoard] = useState([1, 8, 5, 7, 0, 3, 4, 6, 2]);
   const [moves, setMoves] = useState(0);
+  const [status, setStatus] = useState("ready");
+
+  const [startTime, setStartTime] = useState(null);
+  const [elapsedTime, setElapsedTime] = useState(0);
 
   // Move a tile into the empty cell
   const moveTile = useCallback(
@@ -38,8 +44,17 @@ function App() {
 
       setBoard(newBoard);
       setMoves((previousMoves) => previousMoves + 1);
+
+      if (status === "ready") {
+        setStatus("playing");
+        setStartTime(Date.now());
+      }
+
+      if (isSolved(newBoard)) {
+        setStatus("won");
+      }
     },
-    [board],
+    [board, status],
   );
 
   // Handle keyboard controls.
@@ -81,12 +96,23 @@ function App() {
     };
   }, [board, moveTile]);
 
+  // Update the displayed time
+  useEffect(() => {
+    if (status !== "playing" || startTime === null) return;
+
+    const interval = setInterval(() => {
+      setElapsedTime(Date.now() - startTime);
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [status, startTime]);
+
   return (
     <div className="App">
       <div className="container">
         <div className="header">
           <h1>8 Puzzle</h1>
-          <h2>playing</h2>
+          <h2>{status}</h2>
         </div>
 
         <PuzzleBoard board={board} onTileClick={moveTile} />
@@ -99,12 +125,18 @@ function App() {
 
           <div className="stat-card">
             <h2>Time</h2>
-            <h1>00:00</h1>
+            <h1>{formatTime(elapsedTime)}</h1>
           </div>
 
           <div className="stat-card">
             <h2>Status</h2>
-            <h1>Playing</h1>
+            <h1>
+              {status === "won"
+                ? "Won!"
+                : status === "playing"
+                  ? "Playing"
+                  : "Ready"}
+            </h1>
           </div>
         </div>
 
