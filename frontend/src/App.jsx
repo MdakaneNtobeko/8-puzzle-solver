@@ -15,6 +15,11 @@ function App() {
   // Move a tile into the empty cell
   const moveTile = useCallback(
     (targetIndex) => {
+      // Block all movements if the game is won.
+      if (status === "won") {
+        return;
+      }
+
       if (targetIndex < 0 || targetIndex >= board.length) {
         return;
       }
@@ -45,13 +50,17 @@ function App() {
       setBoard(newBoard);
       setMoves((previousMoves) => previousMoves + 1);
 
+      const now = Date.now();
+      const start = status === "ready" ? now : startTime;
+
       if (status === "ready") {
         setStatus("playing");
-        setStartTime(Date.now());
+        setStartTime(now);
       }
 
       if (isSolved(newBoard)) {
         setStatus("won");
+        setElapsedTime(now - start);
       }
     },
     [board, status],
@@ -66,7 +75,7 @@ function App() {
       if (
         target instanceof HTMLElement &&
         target.closest(
-          "input, textarea, select, bitton, [contenteditable='true']",
+          "input, textarea, select, button, [contenteditable='true']",
         )
       ) {
         return;
