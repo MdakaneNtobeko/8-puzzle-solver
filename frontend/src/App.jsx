@@ -1,0 +1,162 @@
+import { useState, useEffect, useCallback } from "react";
+import PuzzleBoard from "./components/PuzzleBoard.jsx";
+import "./index.css";
+import { isSolved } from "./utils/puzzleUtils.js";
+import { formatTime } from "./utils/timeFormatter.js";
+
+function App() {
+  const [board, setBoard] = useState([1, 8, 5, 7, 0, 3, 4, 6, 2]);
+  const [moves, setMoves] = useState(0);
+  const [status, setStatus] = useState("ready");
+
+  const [startTime, setStartTime] = useState(null);
+  const [elapsedTime, setElapsedTime] = useState(0);
+
+  // Move a tile into the empty cell
+  const moveTile = useCallback(
+    (targetIndex) => {
+      // Block all movements if the game is won.
+      if (status === "won") {
+        return;
+      }
+
+      if (targetIndex < 0 || targetIndex >= board.length) {
+        return;
+      }
+      const emptyIndex = board.indexOf(0);
+
+      const emptyRow = Math.floor(emptyIndex / 3);
+      const emptyCol = emptyIndex % 3;
+
+      const targetRow = Math.floor(targetIndex / 3);
+      const targetCol = targetIndex % 3;
+
+      // Only allow tiles directly next to the empty cell
+      const distance =
+        Math.abs(emptyRow - targetRow) + Math.abs(emptyCol - targetCol);
+
+      if (distance !== 1) {
+        return board;
+      }
+
+      const newBoard = [...board];
+
+      // Swap the clicked tile and empty cell.
+      [newBoard[emptyIndex], newBoard[targetIndex]] = [
+        newBoard[targetIndex],
+        newBoard[emptyIndex],
+      ];
+
+      setBoard(newBoard);
+      setMoves((previousMoves) => previousMoves + 1);
+
+      const now = Date.now();
+      const start = status === "ready" ? now : startTime;
+
+      if (status === "ready") {
+        setStatus("playing");
+        setStartTime(now);
+      }
+
+      if (isSolved(newBoard)) {
+        setStatus("won");
+        setElapsedTime(now - start);
+      }
+    },
+    [board, status],
+  );
+
+  // Handle keyboard controls.
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      const target = event.target;
+
+      // Don't interfere with other interactive elements.
+      if (
+        target instanceof HTMLElement &&
+        target.closest(
+          "input, textarea, select, button, [contenteditable='true']",
+        )
+      ) {
+        return;
+      }
+
+      const emptyIndex = board.indexOf(0);
+
+      const keyMoves = {
+        ArrowUp: -3,
+        ArrowDown: 3,
+        ArrowLeft: -1,
+        ArrowRight: 1,
+      };
+
+      const offset = keyMoves[event.key];
+
+      if (offset === undefined) return;
+
+      event.preventDefault();
+      moveTile(emptyIndex + offset);
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [board, moveTile]);
+
+  // Update the displayed time
+  useEffect(() => {
+    if (status !== "playing" || startTime === null) return;
+
+    const interval = setInterval(() => {
+      setElapsedTime(Date.now() - startTime);
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [status, startTime]);
+
+  return (
+    <div className="App">
+      <div className="container">
+        <div className="header">
+          <h1>8 Puzzle</h1>
+          <h2>{status}</h2>
+        </div>
+
+        <PuzzleBoard board={board} onTileClick={moveTile} />
+
+        <div className="game-stats">
+          <div className="stat-card">
+            <h2>Moves</h2>
+            <h1>{moves}</h1>
+          </div>
+
+          <div className="stat-card">
+            <h2>Time</h2>
+            <h1>{formatTime(elapsedTime)}</h1>
+          </div>
+
+          <div className="stat-card">
+            <h2>Status</h2>
+            <h1>
+              {status === "won"
+                ? "Won!"
+                : status === "playing"
+                  ? "Playing"
+                  : "Ready"}
+            </h1>
+          </div>
+        </div>
+
+        <div className="controls">
+          <button>Shuffle</button>
+          <button>Reset</button>
+          <button>Undo</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default App;

@@ -230,7 +230,7 @@ python a_star.py
 
 - [x] Solution path reconstruction
 - [x] Move sequence tracking
-- [ ] Search statistics (expanded nodes, generated nodes, runtime, frontier size)
+- [x] Search statistics (expanded nodes, generated nodes, runtime, frontier size)
 - [ ] Standardized output for all algorithms
 
 ### Visualization
