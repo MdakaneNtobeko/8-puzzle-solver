@@ -1,9 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
 import PuzzleBoard from "./components/PuzzleBoard.jsx";
 import "./index.css";
-import { GOAL_STATE, isSolved } from "./utils/gameUtils.js";
+import { GOAL_STATE, isSolved, formatTime } from "./utils/gameUtils.js";
 import { generateBoard } from "./utils/puzzleUtils.js";
-import { formatTime } from "./utils/timeFormatter.js";
 
 function App() {
   const [initialBoard, setInitialBoard] = useState([1, 8, 5, 7, 0, 3, 4, 6, 2]);
@@ -158,40 +157,115 @@ function App() {
   return (
     <div className="App">
       <div className="container">
-        <div className="header">
-          <h1>8 Puzzle</h1>
-          <h2>{status}</h2>
+        <div className="puzzle-section">
+          <div className="header">
+            <h1>8 Puzzle</h1>
+            <h2>{status}</h2>
+          </div>
+
+          <PuzzleBoard board={board} onTileClick={moveTile} />
+
+          <div className="game-stats">
+            <div className="stat-card">
+              <h2>Moves</h2>
+              <h1>{moves}</h1>
+            </div>
+
+            <div className="stat-card">
+              <h2>Time</h2>
+              <h1>{formatTime(elapsedTime)}</h1>
+            </div>
+
+            <div className="stat-card">
+              <h2>Status</h2>
+              <h1>
+                {status === "won"
+                  ? "Won!"
+                  : status === "playing"
+                    ? "Playing"
+                    : "Ready"}
+              </h1>
+            </div>
+          </div>
+
+          <div className="controls">
+            <button onClick={shuffleBoard}>Shuffle</button>
+            <button onClick={resetGame}>Reset</button>
+            <button onClick={undoMove}>Undo</button>
+          </div>
         </div>
+        <div className="results-section">
+          <h2>Algorithm Results</h2>
 
-        <PuzzleBoard board={board} onTileClick={moveTile} />
+          <div className="algorithm-card">
+            <h3>A* Search</h3>
 
-        <div className="game-stats">
-          <div className="stat-card">
-            <h2>Moves</h2>
-            <h1>{moves}</h1>
+            <div className="algorithm-metrics">
+              <p>
+                <span>Nodes Expanded</span>
+                <strong>20,978</strong>
+              </p>
+
+              <p>
+                <span>Solution Cost</span>
+                <strong>20</strong>
+              </p>
+            </div>
+
+            <button>View Playback</button>
           </div>
+          <div className="algorithm-card">
+            <h3>Breadth-First Search</h3>
 
-          <div className="stat-card">
-            <h2>Time</h2>
-            <h1>{formatTime(elapsedTime)}</h1>
+            <div className="algorithm-metrics">
+              <p>
+                <span>Nodes Expanded</span>
+                <strong>20,978</strong>
+              </p>
+
+              <p>
+                <span>Solution Cost</span>
+                <strong>20</strong>
+              </p>
+            </div>
+
+            <button>View Playback</button>
           </div>
+          <div className="algorithm-card">
+            <h3>Greedy Best-First Search</h3>
 
-          <div className="stat-card">
-            <h2>Status</h2>
-            <h1>
-              {status === "won"
-                ? "Won!"
-                : status === "playing"
-                  ? "Playing"
-                  : "Ready"}
-            </h1>
+            <div className="algorithm-metrics">
+              <p>
+                <span>Nodes Expanded</span>
+                <strong>20,978</strong>
+              </p>
+
+              <p>
+                <span>Solution Cost</span>
+                <strong>20</strong>
+              </p>
+            </div>
+
+            <button>View Playback</button>
           </div>
-        </div>
+          <div className="algorithm-card">
+            <h3>Uniform-Cost Search</h3>
 
-        <div className="controls">
-          <button onClick={shuffleBoard}>Shuffle</button>
-          <button onClick={resetGame}>Reset</button>
-          <button onClick={undoMove}>Undo</button>
+            <div className="algorithm-metrics">
+              <p>
+                <span>Nodes Expanded</span>
+                <strong>20,978</strong>
+              </p>
+
+              <p>
+                <span>Solution Cost</span>
+                <strong>20</strong>
+              </p>
+            </div>
+
+            <button>View Playback</button>
+          </div>
+          <button id="compare">Compare all algorithms</button>
         </div>
       </div>
     </div>
