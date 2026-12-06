@@ -5,43 +5,73 @@
 }
 
 .App {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
   min-height: 100vh;
-  padding: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
 
-  font-family: Arial, sans-serif;
-  background-color: antiquewhite;
+  padding: 30px 20px;
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  background-color: #f1f5f9;
 }
 
 .container {
-  width: min(100%, 800px);
+  width: 100%;
+  max-width: 800px;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 28px;
+
+  align-items: start;
+  padding: 24px;
+
+  background: linear-gradient(145deg, #334155, #475569);
+  border-radius: 20px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.puzzle-section {
+  min-width: 0;
+}
+
+.results-section {
+  min-width: 0;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   padding: 10px;
-  background-color: #334155;
-  border-radius: 16px;
+  overflow-y: scroll;
 }
 
 .header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px;
+  padding: 0 10px;
 }
 
 .header h1 {
   color: #fff;
+  font-size: 1.35rem;
 }
 .header h2 {
-  color: #0be74d;
+  color: #22d3ee;
+  font-size: 0.9rem;
 }
 
 .game-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  padding: 0 10px;
+  gap: 4px;
+  padding: 10px 10px 0;
 }
 
 .stat-card {
@@ -50,58 +80,254 @@
   align-items: center;
   justify-content: center;
 
-  padding: 10px;
+  padding: 4px;
   margin-bottom: 10px;
   color: white;
   background-color: #475569;
-  border-radius: 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 .stat-card h2 {
-  font-size: 1rem;
+  font-size: 0.8rem;
 }
 
 .stat-card h1 {
-  font-size: 1.5rem;
+  font-size: 1.2rem;
 }
 
 .controls {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  gap: 4px;
   padding: 0 10px;
 }
 
 .controls button {
-  background-color: #e2e8f0;
-  font-size: 1.2rem;
-  padding: 4px;
+  background-color: #f8fafc;
+  color: #0f172a;
+  font-size: 0.85rem;
+  padding: 8px;
   border-radius: 4px;
+  border: 1px solid #cbd5e1;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    transform 0.1s ease;
+}
+
+.controls button:hover {
+  background-color: #0ea5e9;
+  color: white;
+  border-color: #0ea5e9;
+  cursor: pointer;
+}
+
+.controls button:active {
+  transform: scale(0.97);
+}
+
+.results-section > h2 {
+  color: #f8fafc;
+  margin-bottom: 4px;
+  font-size: 0.8rem;
+}
+
+.algorithm-card {
+  background-color: #475569;
+  border: 1px solid #64748b;
+  border-radius: 16px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.algorithm-card:hover {
+  transform: translateY(-4px);
+  border-color: #22d3ee;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+.algorithm-card h3 {
+  color: #f8fafc;
+  font-size: 1rem;
+  margin: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #64748b;
+}
+
+.algorithm-card p {
+  color: #cbd5e1;
+  margin: 0;
+  font-size: 0.85rem;
+  display: flex;
+  justify-content: space-between;
+}
+
+.algorithm-card p strong {
+  color: #f8fafc;
+}
+
+.algorithm-card button {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 10px 18px;
+  background-color: #0ea5e9;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    transform 0.1s ease;
+}
+
+.algorithm-card button:hover {
+  background-color: #0284c7;
+  transform: translateY(-1px);
+}
+
+.algorithm-card button:active {
+  transform: scale(0.98);
+}
+
+.algorithm-card button:focus-visible {
+  outline: 3px solid #7dd3fc;
+  outline-offset: 3px;
+}
+
+.algorithm-metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.algorithm-metrics p {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.algorithm-metrics strong {
+  color: #f8fafc;
+  font-variant-numeric: tabular-nums;
+}
+
+#compare {
+  background-color: #e2e8f0;
+  font-size: 1rem;
+  font-weight: bold;
+  padding: 10px;
+  border-radius: 8px;
   transition:
     background-color 0.2s,
     color 0.2s;
 }
 
-.controls button:hover {
-  background-color: #e93d3d;
+#compare:hover {
+  background-color: #0284c7;
   color: white;
   cursor: pointer;
 }
 
-@media (max-width: 600px) {
+/* Smaller laptops and tablets */
+@media (max-width: 900px) {
   .container {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    padding: 14px;
+  }
+
+  .tile {
+    border-radius: 8px;
+  }
+
+  .algorithm-card {
+    padding: 14px;
+  }
+}
+
+/* Mobile and narrow screens */
+@media (max-width: 650px) {
+  .App {
+    padding: 12px;
+  }
+
+  .container {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 12px;
+  }
+
+  .puzzle-section,
+  .results-section {
     width: 100%;
   }
 
-  .game-details h1 {
-    font-size: 1.2rem;
+  .results-section {
+    max-height: none;
+    overflow-y: visible;
   }
 
-  .game-details h2 {
-    font-size: 0.9rem;
+  .board {
+    max-width: 420px;
+  }
+
+  .header h1 {
+    font-size: 1.1rem;
+  }
+
+  .header h2 {
+    font-size: 0.85rem;
+  }
+
+  .stat-card h1 {
+    font-size: 1rem;
+  }
+
+  .stat-card h2 {
+    font-size: 0.75rem;
   }
 
   .controls button {
-    font-size: 1rem;
+    font-size: 0.8rem;
+  }
+
+  .algorithm-card {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .algorithm-card h3 {
+    font-size: 0.9rem;
+  }
+
+  .algorithm-card p {
+    font-size: 0.75rem;
+  }
+
+  .algorithm-card button {
+    font-size: 0.75rem;
+    padding: 8px 14px;
+  }
+
+  #compare {
+    font-size: 0.85rem;
+    padding: 8px;
   }
 }

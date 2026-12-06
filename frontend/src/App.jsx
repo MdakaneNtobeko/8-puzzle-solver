@@ -1,13 +1,15 @@
 import { useState, useEffect, useCallback } from "react";
 import PuzzleBoard from "./components/PuzzleBoard.jsx";
 import "./index.css";
-import { isSolved } from "./utils/puzzleUtils.js";
-import { formatTime } from "./utils/timeFormatter.js";
+import { GOAL_STATE, isSolved, formatTime } from "./utils/gameUtils.js";
+import { generateBoard } from "./utils/puzzleUtils.js";
 
 function App() {
-  const [board, setBoard] = useState([1, 8, 5, 7, 0, 3, 4, 6, 2]);
+  const [initialBoard, setInitialBoard] = useState([1, 8, 5, 7, 0, 3, 4, 6, 2]);
+  const [board, setBoard] = useState(initialBoard);
   const [moves, setMoves] = useState(0);
   const [status, setStatus] = useState("ready");
+  const [history, setHistory] = useState([]);
 
   const [startTime, setStartTime] = useState(null);
   const [elapsedTime, setElapsedTime] = useState(0);
@@ -39,6 +41,7 @@ function App() {
         return board;
       }
 
+      setHistory((previousHistory) => [...previousHistory, board]);
       const newBoard = [...board];
 
       // Swap the clicked tile and empty cell.
@@ -65,6 +68,41 @@ function App() {
     },
     [board, status],
   );
+
+  const undoMove = () => {
+    if (history.length === 0) return;
+
+    const previousBoard = history[history.length - 1];
+
+    setBoard(previousBoard);
+    setHistory((previousHistory) => previousHistory.slice(0, -1));
+    setMoves((previousMoves) => previousMoves - 1);
+
+    setStatus("playing");
+  };
+
+  const resetGame = () => {
+    setBoard(initialBoard);
+    setHistory([]);
+    setMoves(0);
+    setElapsedTime(0);
+    setStartTime(null);
+    setStatus("ready");
+  };
+
+  const shuffleBoard = () => {
+    // TODO: change the second argument with difficulty.
+    const newBoard = generateBoard(GOAL_STATE, 20);
+
+    setInitialBoard(newBoard);
+    setBoard(newBoard);
+
+    setHistory([]);
+    setMoves(0);
+    setElapsedTime(0);
+    setStartTime(null);
+    setStatus("ready");
+  };
 
   // Handle keyboard controls.
   useEffect(() => {
@@ -119,40 +157,115 @@ function App() {
   return (
     <div className="App">
       <div className="container">
-        <div className="header">
-          <h1>8 Puzzle</h1>
-          <h2>{status}</h2>
+        <div className="puzzle-section">
+          <div className="header">
+            <h1>8 Puzzle</h1>
+            <h2>{status}</h2>
+          </div>
+
+          <PuzzleBoard board={board} onTileClick={moveTile} />
+
+          <div className="game-stats">
+            <div className="stat-card">
+              <h2>Moves</h2>
+              <h1>{moves}</h1>
+            </div>
+
+            <div className="stat-card">
+              <h2>Time</h2>
+              <h1>{formatTime(elapsedTime)}</h1>
+            </div>
+
+            <div className="stat-card">
+              <h2>Status</h2>
+              <h1>
+                {status === "won"
+                  ? "Won!"
+                  : status === "playing"
+                    ? "Playing"
+                    : "Ready"}
+              </h1>
+            </div>
+          </div>
+
+          <div className="controls">
+            <button onClick={shuffleBoard}>Shuffle</button>
+            <button onClick={resetGame}>Reset</button>
+            <button onClick={undoMove}>Undo</button>
+          </div>
         </div>
+        <div className="results-section">
+          <h2>Algorithm Results</h2>
 
-        <PuzzleBoard board={board} onTileClick={moveTile} />
+          <div className="algorithm-card">
+            <h3>A* Search</h3>
 
-        <div className="game-stats">
-          <div className="stat-card">
-            <h2>Moves</h2>
-            <h1>{moves}</h1>
+            <div className="algorithm-metrics">
+              <p>
+                <span>Nodes Expanded</span>
+                <strong>20,978</strong>
+              </p>
+
+              <p>
+                <span>Solution Cost</span>
+                <strong>20</strong>
+              </p>
+            </div>
+
+            <button>View Playback</button>
           </div>
+          <div className="algorithm-card">
+            <h3>Breadth-First Search</h3>
 
-          <div className="stat-card">
-            <h2>Time</h2>
-            <h1>{formatTime(elapsedTime)}</h1>
+            <div className="algorithm-metrics">
+              <p>
+                <span>Nodes Expanded</span>
+                <strong>20,978</strong>
+              </p>
+
+              <p>
+                <span>Solution Cost</span>
+                <strong>20</strong>
+              </p>
+            </div>
+
+            <button>View Playback</button>
           </div>
+          <div className="algorithm-card">
+            <h3>Greedy Best-First Search</h3>
 
-          <div className="stat-card">
-            <h2>Status</h2>
-            <h1>
-              {status === "won"
-                ? "Won!"
-                : status === "playing"
-                  ? "Playing"
-                  : "Ready"}
-            </h1>
+            <div className="algorithm-metrics">
+              <p>
+                <span>Nodes Expanded</span>
+                <strong>20,978</strong>
+              </p>
+
+              <p>
+                <span>Solution Cost</span>
+                <strong>20</strong>
+              </p>
+            </div>
+
+            <button>View Playback</button>
           </div>
-        </div>
+          <div className="algorithm-card">
+            <h3>Uniform-Cost Search</h3>
 
-        <div className="controls">
-          <button>Shuffle</button>
-          <button>Reset</button>
-          <button>Undo</button>
+            <div className="algorithm-metrics">
+              <p>
+                <span>Nodes Expanded</span>
+                <strong>20,978</strong>
+              </p>
+
+              <p>
+                <span>Solution Cost</span>
+                <strong>20</strong>
+              </p>
+            </div>
+
+            <button>View Playback</button>
+          </div>
+          <button id="compare">Compare all algorithms</button>
         </div>
       </div>
     </div>

@@ -235,7 +235,7 @@ python a_star.py
 
 ### Visualization
 
-- [ ] Interactive 8-puzzle board
+- [x] Interactive 8-puzzle board
 - [ ] Solution playback and animation
 - [ ] Algorithm comparison dashboard
 
