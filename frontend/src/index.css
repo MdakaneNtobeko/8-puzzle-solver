@@ -279,27 +279,55 @@
     width: 100%;
   }
 
+  .results-section {
+    max-height: none;
+    overflow-y: visible;
+  }
+
   .board {
     max-width: 420px;
   }
 
   .header h1 {
-    font-size: 1.5rem;
+    font-size: 1.1rem;
   }
 
   .header h2 {
-    font-size: 1rem;
-  }
-
-  .stat-card h1 {
-    font-size: 1.2rem;
-  }
-
-  .stat-card h2 {
     font-size: 0.85rem;
   }
 
-  .controls button {
+  .stat-card h1 {
     font-size: 1rem;
+  }
+
+  .stat-card h2 {
+    font-size: 0.75rem;
+  }
+
+  .controls button {
+    font-size: 0.8rem;
+  }
+
+  .algorithm-card {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .algorithm-card h3 {
+    font-size: 0.9rem;
+  }
+
+  .algorithm-card p {
+    font-size: 0.75rem;
+  }
+
+  .algorithm-card button {
+    font-size: 0.75rem;
+    padding: 8px 14px;
+  }
+
+  #compare {
+    font-size: 0.85rem;
+    padding: 8px;
   }
 }
