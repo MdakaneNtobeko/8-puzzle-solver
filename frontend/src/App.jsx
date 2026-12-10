@@ -14,6 +14,17 @@ function App() {
   const [startTime, setStartTime] = useState(null);
   const [elapsedTime, setElapsedTime] = useState(0);
 
+  const [results, setResults] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const algorithms = [
+    { key: "astar", name: "A* Search" },
+    { key: "bfs", name: "Breadth-First Search" },
+    { key: "gbfs", name: "Greedy Best-First Search" },
+    { key: "ucs", name: "Uniform-Cost Search" },
+  ];
+
   // Move a tile into the empty cell
   const moveTile = useCallback(
     (targetIndex) => {
@@ -102,6 +113,40 @@ function App() {
     setElapsedTime(0);
     setStartTime(null);
     setStatus("ready");
+
+    setResults(null);
+    setError("");
+  };
+
+  const solvePuzzle = async () => {
+    setLoading(true);
+    setError("");
+    setResults(null);
+
+    try {
+      const response = await fetch("http://127.0.0.1:8000/solve", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          initial_state: board,
+          goal_state: GOAL_STATE,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail || "Something went wrong.");
+      }
+
+      setResults(data);
+    } catch (error) {
+      setError(error.message || "Could not connect to the API.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   // Handle keyboard controls.
@@ -192,80 +237,68 @@ function App() {
             <button onClick={shuffleBoard}>Shuffle</button>
             <button onClick={resetGame}>Reset</button>
             <button onClick={undoMove}>Undo</button>
+            <button onClick={solvePuzzle} disabled={loading}>
+              {loading ? "Solving..." : "Solve"}
+            </button>
           </div>
         </div>
         <div className="results-section">
           <h2>Algorithm Results</h2>
 
-          <div className="algorithm-card">
-            <h3>A* Search</h3>
+          {loading && <p>Running algorithms...</p>}
 
-            <div className="algorithm-metrics">
-              <p>
-                <span>Nodes Expanded</span>
-                <strong>20,978</strong>
-              </p>
+          {error && <p className="error-message">{error}</p>}
 
-              <p>
-                <span>Solution Cost</span>
-                <strong>20</strong>
-              </p>
-            </div>
+          {!results && !loading && !error && (
+            <p>Solve the puzzle to see algorithm results.</p>
+          )}
 
-            <button>View Playback</button>
-          </div>
-          <div className="algorithm-card">
-            <h3>Breadth-First Search</h3>
+          {results &&
+            algorithms.map((algorithm) => {
+              const result = results[algorithm.key];
 
-            <div className="algorithm-metrics">
-              <p>
-                <span>Nodes Expanded</span>
-                <strong>20,978</strong>
-              </p>
+              return (
+                <div className="algorithm-card" key={algorithm.key}>
+                  <h3>{algorithm.name}</h3>
 
-              <p>
-                <span>Solution Cost</span>
-                <strong>20</strong>
-              </p>
-            </div>
+                  {result ? (
+                    <>
+                      <div className="algorithm-metrics">
+                        <p>
+                          <span>Nodes Expanded</span>
+                          <strong>
+                            {result.nodes_expanded.toLocaleString()}
+                          </strong>
+                        </p>
 
-            <button>View Playback</button>
-          </div>
-          <div className="algorithm-card">
-            <h3>Greedy Best-First Search</h3>
+                        <p>
+                          <span>Solution Length</span>
+                          <strong>{result.solution_length}</strong>
+                        </p>
 
-            <div className="algorithm-metrics">
-              <p>
-                <span>Nodes Expanded</span>
-                <strong>20,978</strong>
-              </p>
+                        <p>
+                          <span>Solution Cost</span>
+                          <strong>{result.cost}</strong>
+                        </p>
 
-              <p>
-                <span>Solution Cost</span>
-                <strong>20</strong>
-              </p>
-            </div>
+                        <p>
+                          <span>Runtime</span>
+                          <strong>{result.runtime_ms.toFixed(2)} ms</strong>
+                        </p>
+                      </div>
 
-            <button>View Playback</button>
-          </div>
-          <div className="algorithm-card">
-            <h3>Uniform-Cost Search</h3>
+                      <button>View Playback</button>
+                    </>
+                  ) : (
+                    <p>No solution found.</p>
+                  )}
+                </div>
+              );
+            })}
 
-            <div className="algorithm-metrics">
-              <p>
-                <span>Nodes Expanded</span>
-                <strong>20,978</strong>
-              </p>
-
-              <p>
-                <span>Solution Cost</span>
-                <strong>20</strong>
-              </p>
-            </div>
-
-            <button>View Playback</button>
-          </div>
-          <button id="compare">Compare all algorithms</button>
+          <button id="compare" disabled={!results}>
+            Compare all algorithms
+          </button>
         </div>
       </div>
     </div>
