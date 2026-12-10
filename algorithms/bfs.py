@@ -11,7 +11,7 @@ def bfs(init_state, goal_state):
     action = {}
     nodes_expanded = 0
     nodes_generated = 0
-    max_frontier_size = 0
+    max_frontier_size = 1
     
     visited.add(init_state)
     start_time = time.perf_counter()
@@ -35,9 +35,9 @@ def bfs(init_state, goal_state):
         
         for move in valid_moves(current_state):
             new_state = apply_move(current_state, move)
+            nodes_generated += 1
             if new_state not in visited:
                 visited.add(new_state)
-                nodes_generated += 1
                 max_frontier_size = max(max_frontier_size, len(bfs_queue) + 1)
                 parent[new_state] = current_state
                 action[new_state] = move
