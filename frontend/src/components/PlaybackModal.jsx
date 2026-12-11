@@ -115,29 +115,178 @@ const PlaybackModal = ({ result, algorithmName, onClose }) => {
     currentStep === 0 ? "Initial state" : result.moves[currentStep - 1];
 
   return (
-    <div className="playback-overlay">
-      <div className="header">
-        <h1>Solution Playback</h1>
-        <h2>playing</h2>
-      </div>
+    <div className="playback-overlay" onMouseDown={handleBackdropClick}>
+      <div
+        className="playback-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="playback-title"
+      >
+        <div className="playback-header">
+          <div>
+            <h2 id="playback-title">{algorithmName}</h2>
+            <p>Solution Playback</p>
+          </div>
 
-      <PuzzleBoard board={board} onTileClick={moveTile} />
-
-      <div className="animation-progress">
-        <div className="progress-tracker">
-          <h2>Step 8 of 20</h2>
-          <h2>40%</h2>
+          <button
+            className="playback-icon-button close-button"
+            onClick={onClose}
+            aria-label="Close playback"
+          >
+            <X size={22} />
+          </button>
         </div>
-        <div className="progress-bar">
-          <div className="progress-fill" style={{ width: "40%" }}></div>
-        </div>
-      </div>
 
-      <div className="controls">
-        <button>Shuffle</button>
-        <button>Reset</button>
-        <button>Undo</button>
-        <button>{loading ? "Solving..." : "Solve"}</button>
+        <div className="playback-board-section">
+          <div className="playback-board">
+            {currentBoard.map((tile, index) => (
+              <div
+                className={`playback-tile ${tile === 0 ? "empty-tile" : ""}`}
+                key={index}
+              >
+                {tile !== 0 && tile}
+              </div>
+            ))}
+          </div>
+
+          <div className="playback-move">
+            <span>Current move</span>
+            <strong>{currentMove || "Initial state"}</strong>
+          </div>
+        </div>
+
+        <div className="playback-progress-section">
+          <div className="playback-progress-labels">
+            <strong>
+              Step {currentStep} of {totalMoves}
+            </strong>
+            <strong>{Math.round(progress)}%</strong>
+          </div>
+
+          <div
+            className="playback-progress-track"
+            role="progressbar"
+            aria-valuenow={Math.round(progress)}
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-label="Solution progress"
+          >
+            <div
+              className="playback-progress-fill"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+
+          <div className="playback-progress-labels progress-endpoints">
+            <span>Initial state</span>
+            <span>Goal state</span>
+          </div>
+        </div>
+
+        <div className="playback-speed">
+          <div>
+            <span>Playback speed</span>
+            <strong>{speed}×</strong>
+          </div>
+
+          <div className="speed-controls">
+            <button
+              className="playback-icon-button"
+              onClick={() => changeSpeed(-1)}
+              disabled={speed === SPEEDS[0]}
+              aria-label="Slow down"
+              title="Slow down"
+            >
+              <Rewind size={19} />
+            </button>
+
+            <button
+              className="playback-icon-button"
+              onClick={() => changeSpeed(1)}
+              disabled={speed === SPEEDS[SPEEDS.length - 1]}
+              aria-label="Increase speed"
+              title="Increase speed"
+            >
+              <FastForward size={19} />
+            </button>
+          </div>
+        </div>
+
+        <div className="playback-controls">
+          <button
+            className="playback-icon-button"
+            onClick={() => {
+              setIsPlaying(false);
+              setCurrentStep(0);
+            }}
+            disabled={isAtStart}
+            aria-label="Go to beginning"
+            title="Go to beginning"
+          >
+            <SkipBack size={20} />
+          </button>
+
+          <button
+            className="playback-icon-button"
+            onClick={stepBackward}
+            disabled={isAtStart}
+            aria-label="Previous move"
+            title="Previous move"
+          >
+            <StepBack size={21} />
+          </button>
+
+          <button
+            className="playback-play-button"
+            onClick={togglePlayback}
+            aria-label={isPlaying ? "Pause playback" : "Play playback"}
+            title={isPlaying ? "Pause" : isAtEnd ? "Replay" : "Play"}
+          >
+            {isPlaying ? <Pause size={23} /> : <Play size={23} />}
+          </button>
+
+          <button
+            className="playback-icon-button"
+            onClick={stepForward}
+            disabled={isAtEnd}
+            aria-label="Next move"
+            title="Next move"
+          >
+            <StepForward size={21} />
+          </button>
+
+          <button
+            className="playback-icon-button"
+            onClick={() => {
+              setIsPlaying(false);
+              setCurrentStep(totalMoves);
+            }}
+            disabled={isAtEnd}
+            aria-label="Go to end"
+            title="Go to end"
+          >
+            <SkipForward size={20} />
+          </button>
+        </div>
+
+        <div className="playback-summary">
+          <div>
+            <span>Solution length</span>
+            <strong>{result.solution_length} moves</strong>
+          </div>
+
+          <div>
+            <span>Solution cost</span>
+            <strong>{result.cost}</strong>
+          </div>
+
+          <div>
+            <span>Runtime</span>
+            <strong>{result.runtime_ms.toFixed(2)} ms</strong>
+          </div>
+        </div>
+
+        {isAtEnd && <p className="playback-complete">Solution completed!</p>}
       </div>
     </div>
   );
