@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import PuzzleBoard from "./components/PuzzleBoard.jsx";
+import PlaybackModal from "./components/PlaybackModal.jsx";
 import "./index.css";
 import { GOAL_STATE, isSolved, formatTime } from "./utils/gameUtils.js";
 import { generateBoard } from "./utils/puzzleUtils.js";
@@ -17,6 +18,8 @@ function App() {
   const [results, setResults] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  const [selectedPlayback, setSelectedPlayback] = useState(null);
 
   const algorithms = [
     { key: "astar", name: "A* Search" },
@@ -287,7 +290,16 @@ function App() {
                         </p>
                       </div>
 
-                      <button>View Playback</button>
+                      <button
+                        onClick={() =>
+                          setSelectedPlayback({
+                            result,
+                            algorithmName: algorithm.name,
+                          })
+                        }
+                      >
+                        View Playback
+                      </button>
                     </>
                   ) : (
                     <p>No solution found.</p>
@@ -301,6 +313,13 @@ function App() {
           </button>
         </div>
       </div>
+      {selectedPlayback && (
+        <PlaybackModal
+          result={selectedPlayback.result}
+          algorithmName={selectedPlayback.algorithmName}
+          onClose={() => setSelectedPlayback(null)}
+        />
+      )}
     </div>
   );
 }

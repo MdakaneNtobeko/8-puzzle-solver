@@ -10,12 +10,13 @@ import {
   Rewind,
   FastForward,
 } from "lucide-react";
+import "./PlaybackModal.css";
 
 const SPEEDS = [0.25, 0.5, 1, 2, 4];
 
 const PlaybackModal = ({ result, algorithmName, onClose }) => {
   const [currentStep, setCurrrentStep] = useState(0);
-  const [speed, setStep] = useState(1);
+  const [speed, setSpeed] = useState(1);
   const [isPlaying, setIsPlaying] = useState(true);
 
   const path = result.path;
