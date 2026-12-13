@@ -231,13 +231,13 @@ python a_star.py
 - [x] Solution path reconstruction
 - [x] Move sequence tracking
 - [x] Search statistics (expanded nodes, generated nodes, runtime, frontier size)
-- [ ] Standardized output for all algorithms
+- [x] Standardized output for all algorithms
 
 ### Visualization
 
 - [x] Interactive 8-puzzle board
-- [ ] Solution playback and animation
-- [ ] Algorithm comparison dashboard
+- [x] Solution playback and animation
+- [x] Algorithm comparison dashboard
 
 ### Future Extensions
 

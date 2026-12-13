@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import PuzzleBoard from "./components/PuzzleBoard.jsx";
 import PlaybackModal from "./components/PlaybackModal.jsx";
+import ComparisonDashboard from "./components/ComparisonDashboard.jsx";
 import "./index.css";
 import { GOAL_STATE, isSolved, formatTime } from "./utils/gameUtils.js";
 import { generateBoard } from "./utils/puzzleUtils.js";
@@ -20,6 +21,7 @@ function App() {
   const [error, setError] = useState("");
 
   const [selectedPlayback, setSelectedPlayback] = useState(null);
+  const [showComparison, setShowComparison] = useState(false);
 
   const algorithms = [
     { key: "astar", name: "A* Search" },
@@ -308,7 +310,11 @@ function App() {
               );
             })}
 
-          <button id="compare" disabled={!results}>
+          <button
+            id="compare"
+            onClick={() => setShowComparison(true)}
+            disabled={!results || loading}
+          >
             Compare all algorithms
           </button>
         </div>
@@ -318,6 +324,20 @@ function App() {
           result={selectedPlayback.result}
           algorithmName={selectedPlayback.algorithmName}
           onClose={() => setSelectedPlayback(null)}
+        />
+      )}
+
+      {showComparison && (
+        <ComparisonDashboard
+          results={results}
+          onClose={() => setShowComparison(false)}
+          onViewPlayback={(result, algorithmName) => {
+            setShowComparison(false);
+            setSelectedPlayback({
+              result,
+              algorithmName,
+            });
+          }}
         />
       )}
     </div>
