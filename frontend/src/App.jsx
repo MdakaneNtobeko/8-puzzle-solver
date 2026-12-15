@@ -23,15 +23,6 @@ function App() {
   const [selectedPlayback, setSelectedPlayback] = useState(null);
   const [showComparison, setShowComparison] = useState(false);
 
-  const algorithms = [
-    { key: "astar", name: "A* Search" },
-    { key: "bfs", name: "Breadth-First Search" },
-    { key: "gbfs", name: "Greedy Best-First Search" },
-    { key: "ucs", name: "Uniform-Cost Search" },
-  ];
-
-  const API_URL = import.meta.env.VITE_API_URL;
-
   // Move a tile into the empty cell
   const moveTile = useCallback(
     (targetIndex) => {
@@ -131,7 +122,7 @@ function App() {
     setResults(null);
 
     try {
-      const response = await fetch(API_URL, {
+      const response = await fetch("/api/solve", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
