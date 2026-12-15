@@ -30,6 +30,8 @@ function App() {
     { key: "ucs", name: "Uniform-Cost Search" },
   ];
 
+  const API_URL = import.meta.env.VITE_API_URL;
+
   // Move a tile into the empty cell
   const moveTile = useCallback(
     (targetIndex) => {
@@ -129,7 +131,7 @@ function App() {
     setResults(null);
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/solve", {
+      const response = await fetch(API_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
