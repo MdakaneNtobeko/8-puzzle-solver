@@ -23,6 +23,13 @@ function App() {
   const [selectedPlayback, setSelectedPlayback] = useState(null);
   const [showComparison, setShowComparison] = useState(false);
 
+  const algorithms = [
+    { key: "astar", name: "A* Search" },
+    { key: "bfs", name: "Breadth-First Search" },
+    { key: "gbfs", name: "Greedy Best-First Search" },
+    { key: "ucs", name: "Uniform-Cost Search" },
+  ];
+
   // Move a tile into the empty cell
   const moveTile = useCallback(
     (targetIndex) => {
