@@ -61,7 +61,7 @@ def inversion_parity(state: str) -> int:
 
     
 
-@app.post("/solve")
+@app.post("/api/solve")
 def solve_puzzle(request: SolveRequest):
     # Validate both boards.
     if not is_valid_board(request.initial_state):
