@@ -11,10 +11,14 @@ from utils.heuristics import build_goal_positions
 
 app = FastAPI(title="8 Puzzle Solver")
 
-# Allow the react development server to communicate with this API.
+# Allow the react development server and Vercel preview/production to communicate with this API.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
